@@ -1,0 +1,57 @@
+Connecting to Postgres ...
+Discovering schema ...
+... discovered.
+Generating cities.rs
+    > Column `id`: i32, auto_increment, not_null
+    > Column `city_name`: String, not_null
+    > Column `city_code`: String, not_null, unique
+Generating daily_train_tickets.rs
+    > Column `id`: i64, auto_increment, not_null
+    > Column `date`: Date, not_null
+    > Column `train_code`: String, not_null
+    > Column `start_station_id`: i32, not_null
+    > Column `end_station_id`: i32, not_null
+    > Column `start_time`: DateTime, not_null
+    > Column `end_time`: DateTime, not_null
+    > Column `seat_type`: Option<String>
+    > Column `total_inventory`: i32, not_null
+    > Column `remaining_inventory`: i32, not_null
+Generating orders.rs
+    > Column `id`: i64, auto_increment, not_null
+    > Column `user_id`: i64, not_null
+    > Column `train_ticket_id`: i64, not_null
+    > Column `seat_number`: Option<String>
+    > Column `status`: Option<i16>
+    > Column `create_time`: Option<DateTime>
+Generating stations.rs
+    > Column `id`: i32, auto_increment, not_null
+    > Column `city_id`: i32, not_null
+    > Column `station_name`: String, not_null, unique
+Generating train_stations.rs
+    > Column `id`: i32, auto_increment, not_null
+    > Column `train_id`: i32, not_null
+    > Column `station_id`: i32, not_null
+    > Column `station_index`: i32, not_null
+    > Column `arrival_time`: Option<Time>
+    > Column `departure_time`: Option<Time>
+Generating trains.rs
+    > Column `id`: i32, auto_increment, not_null
+    > Column `train_code`: String, not_null, unique
+    > Column `train_type`: Option<i16>
+    > Column `total_seats`: i32, not_null
+Generating users.rs
+    > Column `id`: i64, auto_increment, not_null
+    > Column `username`: String, not_null, unique
+    > Column `password_hash`: String, not_null
+    > Column `id_card`: String, not_null, unique
+    > Column `phone`: Option<String>
+Writing ./src/entity\cities.rs
+Writing ./src/entity\daily_train_tickets.rs
+Writing ./src/entity\orders.rs
+Writing ./src/entity\stations.rs
+Writing ./src/entity\train_stations.rs
+Writing ./src/entity\trains.rs
+Writing ./src/entity\users.rs
+Writing ./src/entity\mod.rs
+Writing ./src/entity\prelude.rs
+... Done.
