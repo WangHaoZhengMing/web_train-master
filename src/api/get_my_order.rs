@@ -5,7 +5,7 @@ use crate::entity::{orders, prelude::Orders};
 use serde::Deserialize;
 
 pub fn create_router() -> Router<AppState> {
-    Router::new().route("/", routing::get(get_mu_order))
+    Router::new().route("/", routing::get(get_my_order))
 }
 
 #[derive(Deserialize)]
@@ -15,7 +15,7 @@ pub struct OrderQueryParams {
 }
 
 #[debug_handler]
-pub async fn get_mu_order(
+pub async fn get_my_order(
     State(state): State<AppState>,
     Query(params): Query<OrderQueryParams>,
 ) -> ApiResult<ApiResponse<Vec<orders::Model>>> {

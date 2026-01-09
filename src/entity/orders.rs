@@ -16,7 +16,6 @@ pub struct Model {
     pub start_station_name: String, // e.g., "北京"
     pub end_station_name: String,   // e.g., "上海"
     pub user_id: i64,
-    pub train_ticket_id: i64,
     pub seat_number: Option<String>,
     pub status: Option<i16>,
     pub create_time: Option<DateTime>,

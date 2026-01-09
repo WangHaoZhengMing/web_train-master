@@ -1,22 +1,47 @@
 import React from 'react';
 import {
-    FileText, LayoutGrid, Settings,
-    User, ChevronDown, ChevronRight,
-    Train, Star, Command
+    Search, History, Star, Settings,
+    FileText, Calendar, Cpu,
+    ChevronDown, ChevronRight,
+    Train
 } from 'lucide-react';
 
-// Component: Minimalist Sidebar Item
-const SidebarItem = ({ icon, label }: { icon: React.ReactElement; label: string }) => (
-    <div className="flex items-center justify-between px-2 py-1.5 rounded-md cursor-pointer text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors group">
-        <div className="flex items-center">
-            {React.cloneElement(icon as React.ReactElement, { className: "w-4 h-4 mr-2" })}
-            <span className="text-sm font-medium">{label}</span>
-        </div>
-        <ChevronRight className="w-3 h-3 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity" />
-    </div>
-);
+type TabType = 'search' | 'history' | 'star' | 'advanced' | 'order' | 'schedule' | 'system';
 
-export const Sidebar = () => {
+interface SidebarProps {
+    activeTab: TabType;
+    onTabChange: (tab: TabType) => void;
+}
+
+// Component: Minimalist Sidebar Item
+const SidebarItem = ({ 
+    icon, 
+    label, 
+    isActive, 
+    onClick 
+}: { 
+    icon: React.ReactElement; 
+    label: string;
+    isActive: boolean;
+    onClick: () => void;
+}) => {
+    const baseClass = "flex items-center justify-between px-2 py-1.5 rounded-md cursor-pointer transition-colors group";
+    const activeClass = isActive 
+        ? "bg-slate-100 text-slate-900" 
+        : "text-slate-500 hover:text-slate-900 hover:bg-slate-100";
+    
+    return (
+        <div className={`${baseClass} ${activeClass}`} onClick={onClick}>
+            <div className="flex items-center">
+                {React.cloneElement(icon as React.ReactElement, { className: "w-4 h-4 mr-2" })}
+                <span className="text-sm font-medium">{label}</span>
+            </div>
+            <ChevronRight className="w-3 h-3 text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity" />
+        </div>
+    );
+};
+
+export const Sidebar = ({ activeTab, onTabChange }: SidebarProps) => {
     return (
         <div className="w-[240px] flex-shrink-0 bg-slate-50/50 border-r border-slate-200 flex flex-col">
 
@@ -39,34 +64,63 @@ export const Sidebar = () => {
                 <div>
                     <div className="text-[10px] font-medium text-slate-500 px-2 mb-2">Platform</div>
 
-                    {/* Active Item: 车票查询 (Playground) */}
-                    <div className="mb-1">
-                        <div className="flex items-center px-2 py-1.5 bg-slate-100 rounded-md cursor-pointer text-slate-900">
-                            <Command className="w-4 h-4 mr-2 text-slate-600" />
-                            <span className="text-sm font-medium flex-1">车票查询</span>
-                            <ChevronDown className="w-3 h-3 text-slate-500" />
-                        </div>
+                    {/* 车票查询 */}
+                    <SidebarItem 
+                        icon={<Search />} 
+                        label="车票查询" 
+                        isActive={activeTab === 'search'}
+                        onClick={() => onTabChange('search')}
+                    />
 
-                        {/* Submenu (Indented) */}
-                        <div className="ml-4 pl-2 border-l border-slate-200 mt-1 space-y-0.5">
-                            <div className="flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-slate-100 cursor-pointer group">
-                                <span className="text-sm text-slate-600 group-hover:text-slate-900">历史记录</span>
-                            </div>
-                            <div className="flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-slate-100 cursor-pointer group">
-                                <span className="text-sm text-slate-600 group-hover:text-slate-900">收藏路线</span>
-                            </div>
-                            <div className="flex items-center justify-between px-2 py-1.5 rounded-md hover:bg-slate-100 cursor-pointer group">
-                                <span className="text-sm text-slate-600 group-hover:text-slate-900">高级设置</span>
-                            </div>
-                        </div>
-                    </div>
+                    {/* 历史记录 */}
+                    <SidebarItem 
+                        icon={<History />} 
+                        label="历史记录" 
+                        isActive={activeTab === 'history'}
+                        onClick={() => onTabChange('history')}
+                    />
 
-                    {/* Inactive Items */}
-                    <SidebarItem icon={<FileText />} label="我的订单" />
-                    <SidebarItem icon={<LayoutGrid />} label="时刻表" />
-                    <SidebarItem icon={<Settings />} label="系统配置" />
-                </div>
-                <div>
+                    {/* 收藏路线 */}
+                    <SidebarItem 
+                        icon={<Star />} 
+                        label="收藏路线" 
+                        isActive={activeTab === 'star'}
+                        onClick={() => onTabChange('star')}
+                    />
+
+                    {/* 高级设置 */}
+                    <SidebarItem 
+                        icon={<Settings />} 
+                        label="高级设置" 
+                        isActive={activeTab === 'advanced'}
+                        onClick={() => onTabChange('advanced')}
+                    />
+
+                    <div className="my-4 border-t border-slate-200"></div>
+
+                    {/* 我的订单 */}
+                    <SidebarItem 
+                        icon={<FileText />} 
+                        label="我的订单" 
+                        isActive={activeTab === 'order'}
+                        onClick={() => onTabChange('order')}
+                    />
+
+                    {/* 时刻表 */}
+                    <SidebarItem 
+                        icon={<Calendar />} 
+                        label="时刻表" 
+                        isActive={activeTab === 'schedule'}
+                        onClick={() => onTabChange('schedule')}
+                    />
+
+                    {/* 系统配置 */}
+                    <SidebarItem 
+                        icon={<Cpu />} 
+                        label="系统配置" 
+                        isActive={activeTab === 'system'}
+                        onClick={() => onTabChange('system')}
+                    />
                 </div>
             </div>
 

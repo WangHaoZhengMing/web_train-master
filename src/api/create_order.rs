@@ -5,8 +5,8 @@ use crate::app::{
     valid::ValidJson,
 };
 use crate::entity::{
-    daily_train_tickets, orders, train_stations, trains, stations,
-    prelude::{DailyTrainTickets, Orders, TrainStations, Trains, Stations},
+    daily_train_tickets, orders, train_stations, trains, stations, users,
+    prelude::{DailyTrainTickets, Orders, TrainStations, Trains, Stations, Users},
 };
 use axum::{Router, debug_handler, extract::State, routing};
 use chrono::Local;
@@ -35,6 +35,12 @@ pub async fn create_order(
     State(state): State<AppState>,
     ValidJson(params): ValidJson<CreateOrderParams>,
 ) -> ApiResult<ApiResponse<orders::Model>> {
+    // 0. 验证用户是否存在
+    let user = Users::find_by_id(params.user_id)
+        .one(&state.db)
+        .await?
+        .ok_or_else(|| ApiError::Biz(format!("用户 ID {} 不存在，请先创建用户", params.user_id)))?;
+
     let txn = state.db.begin().await?;
 
     // 1. 获取车次 ID 和 起始终止站点的 index
@@ -127,7 +133,6 @@ pub async fn create_order(
 
     let order = orders::ActiveModel {
         user_id: Set(params.user_id),
-        train_ticket_id: Set(0), 
         train_code: Set(params.train_code),
         date: Set(params.date),
         start_station_name: Set(start_station_info.station_name),

@@ -10,7 +10,15 @@ export const TicketSearch = ({ onSearch }: TicketSearchProps) => {
     const [stations, setStations] = useState<Station[]>([]);
     const [fromStationId, setFromStationId] = useState<number | ''>('');
     const [toStationId, setToStationId] = useState<number | ''>('');
-    const [date, setDate] = useState('2023-10-02');
+    // 默认日期为今天
+    const getTodayDate = () => {
+        const today = new Date();
+        const year = today.getFullYear();
+        const month = String(today.getMonth() + 1).padStart(2, '0');
+        const day = String(today.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+    const [date, setDate] = useState(getTodayDate());
 
     useEffect(() => {
         fetchStations().then(setStations).catch(console.error);
@@ -30,25 +38,27 @@ export const TicketSearch = ({ onSearch }: TicketSearchProps) => {
         <div className="max-w-3xl mb-8">
             <h2 className="text-lg font-semibold text-slate-900 mb-4">Search Tickets</h2>
             <div className="flex items-center space-x-2 mb-4">
-              <div className="flex-1 relative">
+              <div className="flex-1 relative z-10">
                  <select 
-                    className="w-full pl-3 pr-3 py-2 bg-white border border-slate-200 rounded-md text-sm focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all"
+                    className="w-full pl-3 pr-8 py-2 bg-white border border-slate-200 rounded-md text-sm focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all appearance-none cursor-pointer"
                     value={fromStationId}
                     onChange={(e) => setFromStationId(Number(e.target.value))}
+                    style={{ zIndex: 10 }}
                  >
                     <option value="">From</option>
-                    {stations.map(s => <option key={s.id} value={s.id}>{s.stationName}</option>)}
+                    {stations.map(s => <option key={s.id} value={s.id}>{s.station_name}</option>)}
                  </select>
               </div>
               <span className="text-slate-300">→</span>
-              <div className="flex-1 relative">
+              <div className="flex-1 relative z-10">
                  <select 
-                    className="w-full pl-3 pr-3 py-2 bg-white border border-slate-200 rounded-md text-sm focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all"
+                    className="w-full pl-3 pr-8 py-2 bg-white border border-slate-200 rounded-md text-sm focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400 transition-all appearance-none cursor-pointer"
                     value={toStationId}
                     onChange={(e) => setToStationId(Number(e.target.value))}
+                    style={{ zIndex: 10 }}
                  >
                     <option value="">To</option>
-                    {stations.map(s => <option key={s.id} value={s.id}>{s.stationName}</option>)}
+                    {stations.map(s => <option key={s.id} value={s.id}>{s.station_name}</option>)}
                  </select>
               </div>
               <div className="flex-1 relative">
@@ -61,7 +71,8 @@ export const TicketSearch = ({ onSearch }: TicketSearchProps) => {
               </div>
               <button 
                 onClick={handleSearch}
-                className="px-4 py-2 bg-slate-900 text-white text-sm font-medium rounded-md hover:bg-slate-800 transition-colors"
+                className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700 transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed"
+                disabled={!fromStationId || !toStationId || !date}
               >
                 Search
               </button>
