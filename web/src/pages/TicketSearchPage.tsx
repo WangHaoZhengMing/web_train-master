@@ -3,7 +3,11 @@ import { TicketSearch } from '../components/TicketSearch';
 import { TicketList } from '../components/TicketList';
 import { searchTickets } from '../lib/api';
 
-const TicketSearchPage = () => {
+interface TicketSearchPageProps {
+  userId: number;
+}
+
+const TicketSearchPage = ({ userId }: TicketSearchPageProps) => {
   const [tickets, setTickets] = useState<any[]>([]);
   const [searchParams, setSearchParams] = useState<{ startStationId: number; endStationId: number; date: string } | null>(null);
 
@@ -44,6 +48,7 @@ const TicketSearchPage = () => {
           date={searchParams.date}
           startStationId={searchParams.startStationId}
           endStationId={searchParams.endStationId}
+          userId={userId}
         />
       )}
     </>

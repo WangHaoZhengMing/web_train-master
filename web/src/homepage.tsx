@@ -10,10 +10,16 @@ import AdvancedSetting from './pages/AdvancedSetting';
 import MyOrder from './pages/MyOrder';
 import Sedu from './pages/Sedu';
 import Sys from './pages/Sys';
+import type { LoginResponse } from './lib/api';
 
 type TabType = 'search' | 'history' | 'star' | 'advanced' | 'order' | 'schedule' | 'system';
 
-const ShadcnTrainSystem = () => {
+interface ShadcnTrainSystemProps {
+  user: LoginResponse;
+  onLogout: () => void;
+}
+
+const ShadcnTrainSystem = ({ user, onLogout }: ShadcnTrainSystemProps) => {
   const [activeTab, setActiveTab] = useState<TabType>('search');
   const [highSpeed, setHighSpeed] = useState(false);
   const [student, setStudent] = useState(false);
@@ -36,7 +42,7 @@ const ShadcnTrainSystem = () => {
   const renderPage = () => {
     switch (activeTab) {
       case 'search':
-        return <TicketSearchPage />;
+        return <TicketSearchPage userId={user.userId} />;
       case 'history':
         return <History />;
       case 'star':
@@ -44,7 +50,7 @@ const ShadcnTrainSystem = () => {
       case 'advanced':
         return <AdvancedSetting />;
       case 'order':
-        return <MyOrder />;
+        return <MyOrder userId={user.userId} />;
       case 'schedule':
         return <Sedu />;
       case 'system':
@@ -58,7 +64,12 @@ const ShadcnTrainSystem = () => {
     <div className="flex h-screen w-screen bg-white font-sans text-slate-900 overflow-hidden antialiased">
       
       {/* ================= 左侧侧边栏 (Sidebar) ================= */}
-      <Sidebar activeTab={activeTab} onTabChange={setActiveTab} />
+      <Sidebar 
+        activeTab={activeTab} 
+        onTabChange={setActiveTab} 
+        user={user} 
+        onLogout={onLogout}
+      />
 
       {/* ================= 右侧主内容 (Main) ================= */}
       <div className="flex-1 flex flex-col bg-white">

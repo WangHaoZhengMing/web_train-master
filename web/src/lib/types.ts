@@ -47,3 +47,65 @@ export interface TimeTableResponse {
   totalSeats: number;
   stations: TimeTableItem[];
 }
+
+export interface LoginResponse {
+  userId: number;
+  username: string;
+  idCard: string;
+  phone: string | null;
+}
+
+export interface RegisterResponse {
+  userId: number;
+  username: string;
+  idCard: string;
+  phone: string | null;
+}
+
+export interface AdminAuthParams {
+  password: string;
+}
+
+export interface AdminAuthResponse {
+  authenticated: boolean;
+  message: string;
+}
+
+export interface TrainStationInfo {
+  stationId: number;
+  stationIndex: number;
+  arrivalTime?: string;
+  departureTime?: string;
+}
+
+export interface AddTrainParams {
+  trainCode: string;
+  trainType?: number;
+  totalSeats: number;
+  stations: TrainStationInfo[];
+}
+
+export interface AddTrainResponse {
+  trainId: number;
+  trainCode: string;
+  message: string;
+}
+
+export interface StatsResponse {
+  totalUsers: number;
+  totalTrains: number;
+  totalOrders: number;
+  totalDailyTickets: number;
+  recentOrders: OrderSummary[];
+}
+
+export interface OrderSummary {
+  id: number;
+  trainCode: string;
+  date: string;
+  startStationName: string;
+  endStationName: string;
+  userId: number;
+  status: number | null;
+  createTime: string | null;
+}

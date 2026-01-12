@@ -20,9 +20,10 @@ interface TicketListProps {
   date: string;
   startStationId: number;
   endStationId: number;
+  userId: number;
 }
 
-export const TicketList = ({ tickets, date, startStationId, endStationId }: TicketListProps) => {
+export const TicketList = ({ tickets, date, startStationId, endStationId, userId }: TicketListProps) => {
   const [loading, setLoading] = useState<string | null>(null); // 记录正在加载的票ID
 
   const handlePurchase = async (ticket: Ticket) => {
@@ -36,7 +37,7 @@ export const TicketList = ({ tickets, date, startStationId, endStationId }: Tick
     setLoading(ticket.id);
     try {
       await createOrder({
-        userId: 1, // 暂时使用默认用户 ID，后续可以从用户上下文获取
+        userId: userId,
         trainCode: ticket.trainCode,
         startStationId: ticketStartStationId,
         endStationId: ticketEndStationId,

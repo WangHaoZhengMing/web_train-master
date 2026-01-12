@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
-import { getMyOrders } from '../lib/api';
+import { getMyOrders, cancelOrder } from '../lib/api';
 import type { Order } from '../lib/types';
+import { X } from 'lucide-react';
 
-const MyOrder = () => {
+interface MyOrderProps {
+  userId: number;
+}
+
+const MyOrder = ({ userId }: MyOrderProps) => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // 暂时使用硬编码的用户 ID，后续可以从用户上下文获取
-  const userId = 1;
+  const [cancellingOrderId, setCancellingOrderId] = useState<number | null>(null);
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -70,6 +73,26 @@ const MyOrder = () => {
     }
   };
 
+  const handleCancelOrder = async (orderId: number) => {
+    if (!confirm('确定要取消这个订单吗？取消后库存将自动恢复。')) {
+      return;
+    }
+
+    try {
+      setCancellingOrderId(orderId);
+      setError(null);
+      await cancelOrder(orderId);
+      // 重新获取订单列表
+      const data = await getMyOrders(userId);
+      setOrders(data);
+    } catch (err: any) {
+      setError(err.message || '取消订单失败');
+      console.error('Failed to cancel order:', err);
+    } finally {
+      setCancellingOrderId(null);
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -117,6 +140,7 @@ const MyOrder = () => {
               <th className="py-3 px-4">座位</th>
               <th className="py-3 px-4">状态</th>
               <th className="py-3 px-4">创建时间</th>
+              <th className="py-3 px-4">操作</th>
             </tr>
           </thead>
           <tbody>
@@ -138,6 +162,24 @@ const MyOrder = () => {
                   </td>
                   <td className="py-3 px-4 text-slate-500">
                     {formatDateTime(order.create_time)}
+                  </td>
+                  <td className="py-3 px-4">
+                    {order.status === 0 && (
+                      <button
+                        onClick={() => handleCancelOrder(order.id)}
+                        disabled={cancellingOrderId === order.id}
+                        className="flex items-center space-x-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <X className="w-4 h-4" />
+                        <span>{cancellingOrderId === order.id ? '取消中...' : '取消订单'}</span>
+                      </button>
+                    )}
+                    {order.status === 1 && (
+                      <span className="text-sm text-slate-400">已取消</span>
+                    )}
+                    {order.status !== 0 && order.status !== 1 && (
+                      <span className="text-sm text-slate-400">-</span>
+                    )}
                   </td>
                 </tr>
               );
